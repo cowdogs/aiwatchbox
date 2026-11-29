@@ -1,25 +1,46 @@
 # Design: Watch Collection
 
 ## Summary
-TODO: Summarize the technical approach.
+One Go backend service backed by PostgreSQL serves both the web UI and the mobile UI through a shared API. Business logic lives in the backend domain and service layer, with database constraints used where they protect invariants. A rule change is made once on the backend and is reflected in every UI that calls the API.
 
 ## Stack
-TODO: List languages, frameworks, versions, and major libraries.
+- Backend: Go.
+- Database: PostgreSQL.
+- Clients: Web UI and mobile UI, both using the same backend API.
+- TODO: Choose the web framework, mobile framework, API style, API versioning approach, and authentication approach.
 
 ## Data model
-TODO: Describe entities, relationships, constraints, and migrations.
+Core catalog hierarchy: Company -> Brand -> Model -> Execution.
+
+Watch attributes are stored separately from the core catalog rows. Attribute definitions have one of these scopes: global, brand, model, or user. The backend enforces attribute scope rules when values are written.
+
+TODO: Finalize tables, relationships, constraints, indexes, and migrations.
 
 ## API or interface contracts
-TODO: Describe inputs, outputs, errors, and compatibility rules.
+The backend API is the shared contract for web and mobile clients.
+
+Clients should stay thin. They may handle presentation, input formatting, local caching, and platform-specific behavior. They should not duplicate business rules such as validation, authorization, workflow state changes, calculations, or attribute scope checks.
+
+TODO: Choose REST with OpenAPI, GraphQL, or another API style. Define versioning, error format, pagination, authentication, and compatibility rules.
 
 ## Storage and external services
-TODO: Describe databases, files, queues, and third party services.
+PostgreSQL is the system of record.
+
+Watch photos are stored outside the database. The database stores photo URLs or object keys, not image blobs.
+
+TODO: Choose object storage, backup approach, and any external services.
 
 ## Security and privacy
-TODO: Describe authentication, authorization, secrets, and sensitive data handling.
+The backend enforces authentication and authorization for all clients. Client-side checks may improve user experience, but they are not the security boundary.
+
+TODO: Choose identity provider or session model, token handling, password policy if applicable, and sensitive data rules.
 
 ## Testing strategy
-TODO: Describe unit, integration, and acceptance tests.
+Backend business rules are tested once in the Go service and domain layers. Client tests focus on rendering, navigation, form behavior, and API integration.
+
+TODO: Define unit, integration, contract, and acceptance test commands.
 
 ## Risks and tradeoffs
-TODO: List known risks and decisions that may need review.
+- API changes must remain compatible with released mobile clients or be versioned.
+- Offline mobile behavior needs a decision: read-only cache, queued writes, or online-only.
+- Server-side business logic reduces duplication, but the API must return enough state and error detail for both web and mobile UIs to present clear feedback.
