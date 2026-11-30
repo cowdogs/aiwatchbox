@@ -14,6 +14,8 @@ Core catalog hierarchy: Company -> Brand -> Model -> Execution.
 
 Watch attributes are stored separately from the core catalog rows. Attribute definitions have one of these scopes: global, brand, model, or user. The backend enforces attribute scope rules when values are written.
 
+Entity relationships will be documented with an ERD in this section. A separate UML-style domain model document is skipped for now.
+
 TODO: Finalize tables, relationships, constraints, indexes, and migrations.
 
 ## API or interface contracts
