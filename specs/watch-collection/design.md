@@ -10,11 +10,26 @@ One Go backend service backed by PostgreSQL serves Dart and Flutter clients for 
 - TODO: Choose the API style, API versioning approach, authentication approach, and Flutter state management, routing, and data packages.
 
 ## Data model
-Core catalog hierarchy: Company -> Brand -> Model -> Execution.
+Core catalog hierarchy: Company/Group -> Brand -> Collection -> Model -> Execution.
+
+- A company or group (for example Swatch Group, Rolex Group) owns one or more brands. Each brand keeps its own facts, such as founding date and address, which can differ from the owning company's facts.
+- When the company and the brand are the same, keep both records. The company record holds corporate facts and the brand record holds brand facts, so no fact is duplicated.
+- A brand has collections (for example Rolex Submariner, Omega Seamaster). A collection is a named family of watches sharing a design and purpose.
+- A collection has models, and a model has executions. An execution is a specific reference or variant: dial, bezel, material, size.
+- Caliber sits below execution. Each execution uses exactly one caliber, so Execution -> Caliber is many-to-one. One caliber can be used by executions across many models and brands. The many-to-many relationship between Model and Caliber is inferred through executions, not stored.
 
 Watch attributes are stored separately from the core catalog rows. Attribute definitions have one of these scopes: global, brand, model, or user. The backend enforces attribute scope rules when values are written.
 
 Entity relationships will be documented with an ERD in this section. A separate UML-style domain model document is skipped for now.
+
+```mermaid
+erDiagram
+    COMPANY ||--o{ BRAND : owns
+    BRAND ||--o{ COLLECTION : has
+    COLLECTION ||--o{ MODEL : has
+    MODEL ||--o{ EXECUTION : has
+    CALIBER ||--o{ EXECUTION : "used by"
+```
 
 TODO: Finalize tables, relationships, constraints, indexes, and migrations.
 
