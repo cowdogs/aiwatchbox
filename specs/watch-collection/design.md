@@ -17,6 +17,9 @@ Core catalog hierarchy: Company/Group -> Brand -> Collection -> Model -> Executi
 - A brand has collections (for example Rolex Submariner, Omega Seamaster). A collection is a named family of watches sharing a design and purpose.
 - A collection has models, and a model has executions. An execution is a specific reference or variant: dial, bezel, material, size.
 - Caliber sits below execution. Each execution uses exactly one caliber, so Execution -> Caliber is many-to-one. One caliber can be used by executions across many models and brands. The many-to-many relationship between Model and Caliber is inferred through executions, not stored.
+- A user is linked to an execution through a user-watch record: one record per physical watch. A user can own several watches of the same execution, each with its own record, its own purchase and sale details, and its own fate (keep one, sell the rest). Each record carries the serial number when known, or a user-given label so the user can tell identical watches apart.
+- Status is a dated history on the user-watch record, not a single field. Each status record carries the relationship type (Owns, Owned, Wants, Grail, Incoming, For sale, Sold, Waitlisted, At service, Lent out, Borrowed, Gifted, Inherited, Lost, Stolen), a start date, and an end date. Statuses can repeat over time: a watch can be a grail, then owned, then sold, then a grail again. The current status is the record with no end date.
+- Facts that do not change, such as serial number and purchase details, live on the user-watch record. Which fields are date-specific will be worked out with the attributes.
 
 Watch attributes are stored separately from the core catalog rows. Attribute definitions have one of these scopes: global, brand, model, or user. The backend enforces attribute scope rules when values are written.
 
@@ -29,6 +32,18 @@ erDiagram
     COLLECTION ||--o{ MODEL : has
     MODEL ||--o{ EXECUTION : has
     CALIBER ||--o{ EXECUTION : "used by"
+    USER ||--o{ USER_WATCH : has
+    EXECUTION ||--o{ USER_WATCH : "linked by"
+    USER_WATCH ||--o{ USER_WATCH_STATUS : has
+    USER_WATCH {
+        string label
+        string serial_number
+    }
+    USER_WATCH_STATUS {
+        string status
+        date start_date
+        date end_date
+    }
 ```
 
 TODO: Finalize tables, relationships, constraints, indexes, and migrations.
