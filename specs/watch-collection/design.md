@@ -3,6 +3,16 @@
 ## Summary
 One Go backend service backed by PostgreSQL serves Dart and Flutter clients for the web UI and the mobile UI through a shared API. The Dart and Flutter clients call Go services. Business logic lives in the backend domain and service layer, with database constraints used where they protect invariants. A rule change is made once on the backend and is reflected in every UI that calls the API.
 
+## Design goals
+General design goals as of 2026-11-29. Not finalized; expect these to change as the design develops.
+
+- The UI must be usable by a new collector who may not know watch collecting terminology. Use plain labels in the UI instead of terms like "execution" and "collection," and show the common statuses first (Owns, Wants, Sold), with the rest behind a further step.
+- Search first. Users search by model number directly to the execution and inherit the catalog tree above it. The hierarchy is data plumbing, not navigation. Photo add lands on the execution the same way.
+- After a model number, prompt for the attributes that distinguish one execution from another (dial color, case color, case material). Include a "none of these" path that creates a new execution when the catalog falls short.
+- Attribute complexity stays on the backend. Attribute definitions and scoping will be complex; the user only sees simple prompts.
+- Ownership and whereabouts are separate tracks. A user still owns a watch while it is at service or lent out, so those statuses overlap with Owns rather than replacing it. How to model the two tracks is still open.
+- Caliber data sourcing is undecided. Options discussed: license or partner with Caliber Corner, use WatchBase or Ranfft DB, or build from manufacturer data. Licensing terms and scraping restrictions need a decision before any bulk import.
+
 ## Stack
 - Backend: Go.
 - Database: PostgreSQL.
